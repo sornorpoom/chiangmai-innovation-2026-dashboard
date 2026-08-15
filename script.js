@@ -10,7 +10,6 @@ if (typeof ChartDataLabels !== 'undefined') {
 }
 
 // ⚙️ CONFIGURATION CONSTANTS
-// Live Apps Script Web App Endpoint for real-time Google Sheets tab "calculate" sync
 let GAS_API_URL = "https://script.google.com/macros/s/AKfycbzhY1z82sGj_BXRfkdoGKTUjJHyrT7wxlPjALdPOUHbFzDfHtxHSVJJ15NTHq-tnVB6Kw/exec"; 
 
 // Global State
@@ -43,6 +42,9 @@ const QUESTION_META = {
   p2_2_3: { section: "2.2 นวัตกรรม IFTE", label: "2.2.3 ระบบคลังนวัตกรรมออนไลน์ (IFTE Online) มีความสะดวกและน่าสนใจ", wrapped: ["2.2.3 ระบบคลังนวัตกรรมออนไลน์", "(IFTE Online) มีความสะดวกและน่าสนใจ"] },
   p2_2_4: { section: "2.2 นวัตกรรม IFTE", label: "2.2.4 งานนี้ช่วยส่งเสริมระบบนิเวศทางการศึกษาและเครือข่ายแลกเปลี่ยนเรียนรู้", wrapped: ["2.2.4 งานนี้ช่วยส่งเสริมระบบนิเวศทางการศึกษา", "และเครือข่ายแลกเปลี่ยนเรียนรู้"] },
   
+  p3_1_1: { section: "3.1 คุณค่า & การใช้ประโยชน์", label: "3.1.1 ท่านได้รับองค์ความรู้ แนวคิด หรือแรงบันดาลใจใหม่ๆ", wrapped: ["3.1.1 ท่านได้รับองค์ความรู้ แนวคิด", "หรือแรงบันดาลใจใหม่ๆ"] },
+  p3_1_2: { section: "3.1 คุณค่า & การใช้ประโยชน์", label: "3.1.2 ท่านสามารถนำผลงาน Best Practice ไปต่อยอด/ขยายผล/ปรับใช้ได้", wrapped: ["3.1.2 ท่านสามารถนำผลงาน Best Practice", "ไปต่อยอด/ขยายผล/ปรับใช้ได้"] },
+
   p2_3_1: { section: "2.3 สมรรถนะ & Literacy", label: "2.3.1 ผลงานสะท้อนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญ", wrapped: ["2.3.1 ผลงานสะท้อนการจัดการเรียนรู้", "ที่เน้นผู้เรียนเป็นสำคัญ"] },
   p2_3_2: { section: "2.3 สมรรถนะ & Literacy", label: "2.3.2 ตัวอย่างแผนการเรียนรู้/นวัตกรรม นำไปพัฒนาความฉลาดรู้ได้จริง", wrapped: ["2.3.2 ตัวอย่างแผนการเรียนรู้/นวัตกรรม", "นำไปพัฒนาความฉลาดรู้ได้จริง"] },
   p2_3_3: { section: "2.3 สมรรถนะ & Literacy", label: "2.3.3 กระบวนการในงานกระตุ้นแรงบันดาลใจในการนำ PLC ไปใช้", wrapped: ["2.3.3 กระบวนการในงานกระตุ้นแรงบันดาลใจ", "ในการนำ PLC ไปใช้"] },
@@ -51,10 +53,7 @@ const QUESTION_META = {
   p2_4_1: { section: "2.4 ปฐมวัย", label: "2.4.1 นวัตกรรมปฐมวัย สะท้อนการพัฒนาเด็กอย่างรอบด้านสมวัย", wrapped: ["2.4.1 นวัตกรรมปฐมวัย สะท้อนการพัฒนาเด็ก", "อย่างรอบด้านสมวัย"] },
   p2_4_2: { section: "2.4 ปฐมวัย", label: "2.4.2 ผลงานสอดคล้องกับข้อเสนอเชิงนโยบาย 3 เร่ง 3 ลด 3 เพิ่ม", wrapped: ["2.4.2 ผลงานสอดคล้องกับข้อเสนอเชิงนโยบาย", "3 เร่ง 3 ลด 3 เพิ่ม"] },
   p2_4_3: { section: "2.4 ปฐมวัย", label: "2.4.3 แนวทาง สถานพัฒนาเด็กปฐมวัยต้นแบบล้านนา 4D นำไปปรับใช้ได้จริง", wrapped: ["2.4.3 แนวทางสถานพัฒนาเด็กปฐมวัยล้านนา 4D", "นำไปปรับใช้ได้จริง"] },
-  p2_4_4: { section: "2.4 ปฐมวัย", label: "2.4.4 งานนี้ช่วยสร้างกลไกการทำงานร่วมกันระหว่างหน่วยงานปฐมวัย", wrapped: ["2.4.4 งานนี้ช่วยสร้างกลไกการทำงานร่วมกัน", "ระหว่างหน่วยงานปฐมวัย"] },
-  
-  p3_1_1: { section: "3.1 คุณค่า & การใช้ประโยชน์", label: "3.1.1 ท่านได้รับองค์ความรู้ แนวคิด หรือแรงบันดาลใจใหม่ๆ", wrapped: ["3.1.1 ท่านได้รับองค์ความรู้ แนวคิด", "หรือแรงบันดาลใจใหม่ๆ"] },
-  p3_1_2: { section: "3.1 คุณค่า & การใช้ประโยชน์", label: "3.1.2 ท่านสามารถนำผลงาน Best Practice ไปต่อยอด/ขยายผล/ปรับใช้ได้", wrapped: ["3.1.2 ท่านสามารถนำผลงาน Best Practice", "ไปต่อยอด/ขยายผล/ปรับใช้ได้"] }
+  p2_4_4: { section: "2.4 ปฐมวัย", label: "2.4.4 งานนี้ช่วยสร้างกลไกการทำงานร่วมกันระหว่างหน่วยงานปฐมวัย", wrapped: ["2.4.4 งานนี้ช่วยสร้างกลไกการทำงานร่วมกัน", "ระหว่างหน่วยงานปฐมวัย"] }
 };
 
 // DOM Initialization
@@ -66,6 +65,53 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderDashboard();
 });
 
+// Helper to sanitize dataset:
+// - Patches p3_1_1 / p3_1_2 if 0 from old API (column index mismatch)
+// - Patches role / affiliation if they are numeric (API not re-deployed yet)
+function sanitizeDataset(dataList) {
+  if (!Array.isArray(dataList) || dataList.length === 0) return [];
+  const localList = (typeof window !== 'undefined' && Array.isArray(window.LOCAL_DATASET)) ? window.LOCAL_DATASET : [];
+
+  return dataList.map((item, idx) => {
+    const localItem = localList[idx] || {};
+    const newItem = { ...item };
+
+    // Fix role if numeric or empty — use local dataset value
+    const roleIsNumeric = !isNaN(parseFloat(newItem.role)) && isFinite(newItem.role);
+    if (roleIsNumeric || !newItem.role || newItem.role === 'ไม่ระบุ') {
+      if (localItem.role && localItem.role !== 'ไม่ระบุ') {
+        newItem.role = localItem.role;
+      }
+    }
+
+    // Fix affiliation if numeric or empty — use local dataset value
+    const affIsNumeric = !isNaN(parseFloat(newItem.affiliation)) && isFinite(newItem.affiliation);
+    if (affIsNumeric || !newItem.affiliation || newItem.affiliation === 'ไม่ระบุ') {
+      if (localItem.affiliation && localItem.affiliation !== 'ไม่ระบุ') {
+        newItem.affiliation = localItem.affiliation;
+      }
+    }
+
+    // Fix p3_1_1 / p3_1_2 if 0 from old API column index
+    if ((!newItem.p3_1_1 || newItem.p3_1_1 === 0) && localItem.p3_1_1 > 0) {
+      newItem.p3_1_1 = localItem.p3_1_1;
+    }
+    if ((!newItem.p3_1_2 || newItem.p3_1_2 === 0) && localItem.p3_1_2 > 0) {
+      newItem.p3_1_2 = localItem.p3_1_2;
+    }
+
+    // Fix p5_1 / p5_2 if empty from API column index mismatch
+    if ((!newItem.p5_1 || newItem.p5_1.trim() === '') && localItem.p5_1) {
+      newItem.p5_1 = localItem.p5_1;
+    }
+    if ((!newItem.p5_2 || newItem.p5_2.trim() === '') && localItem.p5_2) {
+      newItem.p5_2 = localItem.p5_2;
+    }
+
+    return newItem;
+  });
+}
+
 // Load Dataset (Try GAS_API_URL first, fallback to window.LOCAL_DATASET)
 async function loadInitialDataset() {
   if (GAS_API_URL && GAS_API_URL.trim() !== "") {
@@ -73,7 +119,7 @@ async function loadInitialDataset() {
       const res = await fetch(GAS_API_URL);
       const json = await res.json();
       if (json && json.status === 'success' && Array.isArray(json.data) && json.data.length > 0) {
-        rawData = json.data;
+        rawData = sanitizeDataset(json.data);
         filteredData = [...rawData];
         return;
       }
@@ -165,7 +211,7 @@ async function fetchLiveData() {
     const res = await fetch(GAS_API_URL);
     const json = await res.json();
     if (json && json.status === 'success' && Array.isArray(json.data) && json.data.length > 0) {
-      rawData = json.data;
+      rawData = sanitizeDataset(json.data);
       initDynamicOptions();
       currentPage51 = 1;
       currentPage52 = 1;
@@ -295,9 +341,28 @@ function getRatingLevel(mean) {
 // MAIN DASHBOARD RENDERER
 function renderDashboard() {
   renderKPIs();
+  applyGroupVisibility();
   renderCharts();
   renderStatsTable();
   renderQualitativeFeedback();
+}
+
+// Show/Hide section chart blocks based on group filter
+function applyGroupVisibility() {
+  const groupFilter = document.getElementById('groupFilter') ? document.getElementById('groupFilter').value : 'ALL';
+  const sectionMap = {
+    'p2_1': 'sectionP21',
+    'p2_2': 'sectionP22',
+    'p2_3': 'sectionP23',
+    'p2_4': 'sectionP24',
+    'p3_1': 'sectionP31'
+  };
+  Object.entries(sectionMap).forEach(([key, id]) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.style.display = (groupFilter === 'ALL' || groupFilter === key) ? '' : 'none';
+    }
+  });
 }
 
 // 1. KPI Summary Render (Top Highest Item & Top Lowest Item)
