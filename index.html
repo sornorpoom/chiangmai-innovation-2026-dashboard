@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สารสนเทศผลการประเมินความพึงพอใจ - Chiang Mai Education Innovation Summit & Showcase 2026</title>
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Chart.js, DataLabels & html2pdf Plugins -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <script src="https://cdnjs.cloudflare.net/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body class="theme-warm font-medium">
+
+  <!-- HEADER & TOOLBAR -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-title">
+        <div class="brand-icon">📊</div>
+        <div class="brand-text">
+          <h1>สารสนเทศผลการประเมินความพึงพอใจ</h1>
+          <p>Chiang Mai Education Innovation Summit & Showcase 2026</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <!-- Font Size Controls -->
+        <div class="control-group">
+          <span class="control-label">ขนาดตัวอักษร:</span>
+          <button type="button" class="btn-toggle" data-font="font-small">เล็ก</button>
+          <button type="button" class="btn-toggle active" data-font="font-medium">กลาง</button>
+          <button type="button" class="btn-toggle" data-font="font-large">ใหญ่</button>
+        </div>
+        
+        <!-- Theme Controls -->
+        <div class="control-group">
+          <span class="control-label">ธีม:</span>
+          <button type="button" class="btn-toggle active" data-theme="theme-warm">อบอุ่น</button>
+          <button type="button" class="btn-toggle" data-theme="theme-light">สว่าง</button>
+          <button type="button" class="btn-toggle" data-theme="theme-dark">มืด</button>
+        </div>
+
+        <!-- PDF Export Button -->
+        <button type="button" class="btn-pdf" id="btnExportPdf" title="ดาวน์โหลดรายงานเป็นไฟล์ PDF">
+          <span>📄</span>
+          <span>ดาวน์โหลด PDF</span>
+        </button>
+
+        <!-- Refresh Button -->
+        <button type="button" class="btn-refresh" id="btnRefreshData" title="ดึงข้อมูลล่าสุดจาก Google Sheet">
+          <span class="icon-spin">🔄</span>
+          <span>รีเฟรชข้อมูล</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="main-wrapper">
+
+    <!-- INTERACTIVE FILTER PANEL -->
+    <section class="filter-panel">
+      <div class="filter-header">
+        <span>🔍</span>
+        <span>ระบบตัวกรองอัจฉริยะ (Interactive Filters)</span>
+      </div>
+      
+      <div class="filter-grid">
+        
+        <!-- Role Filter (1.1) -->
+        <div class="filter-item">
+          <label for="roleFilter">1.1 สถานภาพ / บทบาทหลัก:</label>
+          <select id="roleFilter" class="filter-select">
+            <option value="ALL">-- ทุกบทบาทหลัก (ภาพรวม) --</option>
+          </select>
+        </div>
+
+        <!-- Affiliation Filter (1.2) -->
+        <div class="filter-item">
+          <label for="affFilter">1.2 หน่วยงาน / สังกัด:</label>
+          <select id="affFilter" class="filter-select">
+            <option value="ALL">-- ทุกสังกัด / หน่วยงาน --</option>
+          </select>
+        </div>
+
+        <!-- Group Dimension Filter (1.3) -->
+        <div class="filter-item">
+          <label for="groupFilter">1.3 มิติ / กลุ่มการประเมิน:</label>
+          <select id="groupFilter" class="filter-select">
+            <option value="ALL">-- ทุกกลุ่มการประเมิน (ภาพรวม) --</option>
+            <option value="p2_1">2.1 ภาพรวมการจัดงาน</option>
+            <option value="p2_2">2.2 กลุ่มนวัตกรรมการศึกษา (โครงการ IFTE)</option>
+            <option value="p2_3">2.3 กลุ่มยกระดับสมรรถนะผู้เรียน & Literacy</option>
+            <option value="p2_4">2.4 กลุ่มการศึกษาปฐมวัยในพื้นที่</option>
+            <option value="p3_1">3.1 คุณค่าและการนำไปใช้ประโยชน์</option>
+          </select>
+        </div>
+
+        <!-- Reset Button -->
+        <div class="filter-item">
+          <button type="button" id="btnResetFilters" class="btn-reset-filters">ล้างตัวกรองทั้งหมด</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXECUTIVE KPI SUMMARY CARDS -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">จำนวนผู้ประเมินทั้งหมด (N)</div>
+        <div class="kpi-value" id="kpiTotalN">0</div>
+        <div class="kpi-subtext" id="kpiTotalSub">ตามตัวกรองที่เลือก</div>
+      </div>
+      
+      <div class="kpi-card">
+        <div class="kpi-title">คะแนนเฉลี่ยภาพรวม (Mean: X̄)</div>
+        <div class="kpi-value" id="kpiOverallMean">0.00</div>
+        <div class="kpi-subtext" id="kpiOverallSD">S.D. = 0.00</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">ประเด็นที่มีคะแนนเฉลี่ยสูงสุด</div>
+        <div class="kpi-value" id="kpiTopItem" style="font-size: 0.95rem; color: var(--secondary); font-weight: 700; line-height: 1.3;">-</div>
+        <div class="kpi-subtext" id="kpiTopItemScore">คะแนนเฉลี่ย -</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">ประเด็นที่มีคะแนนเฉลี่ยต่ำสุด</div>
+        <div class="kpi-value" id="kpiMinItem" style="font-size: 0.95rem; color: var(--primary); font-weight: 700; line-height: 1.3;">-</div>
+        <div class="kpi-subtext" id="kpiMinItemScore">คะแนนเฉลี่ย -</div>
+      </div>
+    </section>
+
+    <!-- VISUALIZATION CHARTS GRID -->
+    <section class="charts-grid">
+      <!-- Radar Chart: 5 Evaluation Domains -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">โปรไฟล์ผลการประเมิน 5 มิติหลัก</div>
+            <div class="chart-subtitle">เปรียบเทียบค่าเฉลี่ยคะแนนประเมิน (เต็ม 5.00)</div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="radarChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Donut Chart: Demographic Breakdown -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">สัดส่วนผู้เข้าร่วมตอบประเมิน</div>
+            <div class="chart-subtitle">จำแนกตามสถานภาพ / บทบาทหลัก (1.1)</div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="roleChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2.1 CHARTS & STATS -->
+    <div class="section-title-badge">ตอนที่ 2.1: การประเมินคุณภาพการจัดงานภาพรวม</div>
+    <section class="charts-grid">
+      <div class="chart-card full-width">
+        <div class="chart-container" style="height: 280px;">
+          <canvas id="chartP21"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2.2 CHARTS & STATS -->
+    <div class="section-title-badge">ตอนที่ 2.2: กลุ่มนวัตกรรมการศึกษา (โครงการ IFTE)</div>
+    <section class="charts-grid">
+      <div class="chart-card full-width">
+        <div class="chart-container" style="height: 280px;">
+          <canvas id="chartP22"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2.3 CHARTS & STATS -->
+    <div class="section-title-badge">ตอนที่ 2.3: กลุ่มยกระดับสมรรถนะผู้เรียน & Literacy</div>
+    <section class="charts-grid">
+      <div class="chart-card full-width">
+        <div class="chart-container" style="height: 280px;">
+          <canvas id="chartP23"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2.4 CHARTS & STATS -->
+    <div class="section-title-badge">ตอนที่ 2.4: กลุ่มการศึกษาปฐมวัยในพื้นที่</div>
+    <section class="charts-grid">
+      <div class="chart-card full-width">
+        <div class="chart-container" style="height: 280px;">
+          <canvas id="chartP24"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3.1 CHARTS & STATS -->
+    <div class="section-title-badge">ตอนที่ 3.1: คุณค่าและการนำไปใช้ประโยชน์</div>
+    <section class="charts-grid">
+      <div class="chart-card full-width">
+        <div class="chart-container" style="height: 220px;">
+          <canvas id="chartP31"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATISTICAL SUMMARY TABLE -->
+    <div class="section-title-badge">ตารางสรุปผลสถิติมิติการประเมินทุกข้อ (Detailed Statistics Table)</div>
+    <section class="table-card">
+      <table class="stats-table" id="statsTable">
+        <thead>
+          <tr>
+            <th width="48%">รายการประเด็นการประเมิน</th>
+            <th width="12%" style="text-align: center;">จำนวน (N)</th>
+            <th width="14%" style="text-align: center;">ค่าเฉลี่ย (X̄)</th>
+            <th width="14%" style="text-align: center;">ส่วนเบี่ยงเบน (S.D.)</th>
+            <th width="12%" style="text-align: center;">ระดับคุณภาพ</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- Populated dynamically via JS -->
+        </tbody>
+      </table>
+    </section>
+
+    <!-- QUALITATIVE FEEDBACK ANALYSIS (5.1 & 5.2) -->
+    <div class="section-title-badge">ตอนที่ 5: การสรุปและจัดกลุ่มข้อคิดเห็นเพิ่มเติม (Qualitative Feedback)</div>
+    <section class="charts-grid">
+      <!-- Impression Cards (5.1) -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">❤️ ประเด็นที่ประทับใจที่สุดในการจัดงาน (5.1)</div>
+        </div>
+        <div class="feedback-grid" id="feedback51Container">
+          <!-- Populated dynamically via JS -->
+        </div>
+        <div class="pagination-bar" id="pagination51Bar"></div>
+      </div>
+
+      <!-- Suggestion Cards (5.2) -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">💡 ข้อเสนอแนะสำหรับการจัดงานครั้งต่อไป (5.2)</div>
+        </div>
+        <div class="feedback-grid" id="feedback52Container">
+          <!-- Populated dynamically via JS -->
+        </div>
+        <div class="pagination-bar" id="pagination52Bar"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>สารสนเทศผลการประเมินความพึงพอใจ Chiang Mai Education Innovation Summit & Showcase 2026</p>
+    <p>© 2026 สำนักงานศึกษาธิการจังหวัดเชียงใหม่</p>
+  </footer>
+
+  <!-- Datasets & Dashboard Script -->
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
